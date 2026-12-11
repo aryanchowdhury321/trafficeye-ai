@@ -22,10 +22,10 @@ frontend/.vite/
 *.db
 *.sqlite
 *.sqlite3
-evidence/
-uploads/
-reports_output/
-logs/
+/evidence/
+/uploads/
+/reports_output/
+/logs/
 
 # AI Weights & large media
 *.pt
