@@ -48,14 +48,10 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         async with session_factory() as session:
             await seed_defaults(session, settings=settings)
     except Exception as exc:
-        logger.warning(
-            "Startup seed skipped (run migrations first if schema absent): %s", exc
-        )
+        logger.warning("Startup seed skipped (run migrations first if schema absent): %s", exc)
 
     await worker_manager.start_watchdog()
-    retention_task = asyncio.create_task(
-        _daily_retention_loop(session_factory, settings)
-    )
+    retention_task = asyncio.create_task(_daily_retention_loop(session_factory, settings))
     try:
         yield
     finally:

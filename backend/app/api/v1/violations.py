@@ -111,24 +111,14 @@ async def list_violations(
         count_stmt = count_stmt.where(cond)
 
     sort_col = getattr(Violation, sort_by, Violation.detected_at)
-    stmt = stmt.order_by(
-        sort_col.asc() if sort_dir.lower() == "asc" else sort_col.desc()
-    )
+    stmt = stmt.order_by(sort_col.asc() if sort_dir.lower() == "asc" else sort_col.desc())
     total = (await db.execute(count_stmt)).scalar_one()
-    rows = (
-        (await db.execute(stmt.offset((page - 1) * page_size).limit(page_size)))
-        .scalars()
-        .all()
-    )
+    rows = (await db.execute(stmt.offset((page - 1) * page_size).limit(page_size))).scalars().all()
 
     cam_ids = {r.camera_id for r in rows}
     cam_names: dict[uuid.UUID, str] = {}
     if cam_ids:
-        cams = (
-            (await db.execute(select(Camera).where(Camera.id.in_(cam_ids))))
-            .scalars()
-            .all()
-        )
+        cams = (await db.execute(select(Camera).where(Camera.id.in_(cam_ids)))).scalars().all()
         cam_names = {c.id: c.name for c in cams}
 
     viol_ids = [r.id for r in rows]
@@ -147,8 +137,7 @@ async def list_violations(
             .all()
         )
         thumbs = {
-            e.violation_id: f"/api/v1/violations/{e.violation_id}/evidence/{e.id}"
-            for e in evs
+            e.violation_id: f"/api/v1/violations/{e.violation_id}/evidence/{e.id}" for e in evs
         }
 
     items = [
@@ -195,16 +184,10 @@ async def get_violation(
 ) -> ViolationDetailRead:
     v = await db.get(Violation, violation_id)
     if v is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Violation not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Violation not found")
 
     cam = await db.get(Camera, v.camera_id)
-    evs = (
-        (await db.execute(select(Evidence).where(Evidence.violation_id == v.id)))
-        .scalars()
-        .all()
-    )
+    evs = (await db.execute(select(Evidence).where(Evidence.violation_id == v.id))).scalars().all()
     ev_reads = [
         EvidenceRead(
             id=e.id,
@@ -219,9 +202,7 @@ async def get_violation(
         )
         for e in evs
     ]
-    thumb = next(
-        (e.url for e in ev_reads if e.type == EvidenceType.ANNOTATED_SNAPSHOT), None
-    )
+    thumb = next((e.url for e in ev_reads if e.type == EvidenceType.ANNOTATED_SNAPSHOT), None)
     return ViolationDetailRead(
         id=v.id,
         violation_code=v.violation_code,
@@ -252,9 +233,7 @@ async def get_violation(
     )
 
 
-@router.patch(
-    "/{violation_id}/review", response_model=ViolationRead, summary="Review violation"
-)
+@router.patch("/{violation_id}/review", response_model=ViolationRead, summary="Review violation")
 async def review_violation(
     violation_id: uuid.UUID,
     payload: ViolationReviewRequest,
@@ -264,14 +243,10 @@ async def review_violation(
 ) -> ViolationRead:
     v = await db.get(Violation, violation_id)
     if v is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Violation not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Violation not found")
 
     v.status = (
-        ViolationStatus.CONFIRMED
-        if payload.action == "confirm"
-        else ViolationStatus.REJECTED
+        ViolationStatus.CONFIRMED if payload.action == "confirm" else ViolationStatus.REJECTED
     )
     v.reviewed_by = actor.id
     v.reviewed_at = datetime.now(UTC)
@@ -340,9 +315,7 @@ async def review_violation(
     )
 
 
-@router.post(
-    "/bulk-review", response_model=MessageResponse, summary="Bulk review violations"
-)
+@router.post("/bulk-review", response_model=MessageResponse, summary="Bulk review violations")
 async def bulk_review_violations(
     payload: ViolationBulkReviewRequest,
     request: Request,
@@ -350,18 +323,12 @@ async def bulk_review_violations(
     db: AsyncSession = Depends(get_db),
 ) -> MessageResponse:
     rows = (
-        (
-            await db.execute(
-                select(Violation).where(Violation.id.in_(payload.violation_ids))
-            )
-        )
+        (await db.execute(select(Violation).where(Violation.id.in_(payload.violation_ids))))
         .scalars()
         .all()
     )
     next_status = (
-        ViolationStatus.CONFIRMED
-        if payload.action == "confirm"
-        else ViolationStatus.REJECTED
+        ViolationStatus.CONFIRMED if payload.action == "confirm" else ViolationStatus.REJECTED
     )
     now = datetime.now(UTC)
     for v in rows:
@@ -385,9 +352,7 @@ async def bulk_review_violations(
         await get_event_bus().publish(
             "violation.updated", {"id": str(v.id), "status": v.status.value}
         )
-    return MessageResponse(
-        message=f"Updated {len(rows)} violations to {next_status.value}"
-    )
+    return MessageResponse(message=f"Updated {len(rows)} violations to {next_status.value}")
 
 
 @router.get(
@@ -410,9 +375,7 @@ async def download_evidence(
         )
     ).scalar_one_or_none()
     if ev is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Evidence not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Evidence not found")
 
     storage = get_storage_backend(settings)
     try:
@@ -456,9 +419,7 @@ async def verify_evidence_integrity(
         )
     ).scalar_one_or_none()
     if ev is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Evidence not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Evidence not found")
 
     storage = get_storage_backend(settings)
     data = storage.read_bytes(ev.storage_path)

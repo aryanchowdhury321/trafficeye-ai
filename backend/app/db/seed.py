@@ -102,16 +102,12 @@ async def seed_defaults(db: AsyncSession, settings: Settings | None = None) -> N
             db.add(ViolationType(**vt_data))
 
     for key, val in DEFAULT_SYSTEM_SETTINGS.items():
-        existing_setting = await db.execute(
-            select(SystemSetting).where(SystemSetting.key == key)
-        )
+        existing_setting = await db.execute(select(SystemSetting).where(SystemSetting.key == key))
         if existing_setting.scalar_one_or_none() is None:
             db.add(SystemSetting(key=key, value=val))
 
     if cfg.admin_email and cfg.admin_password:
-        existing_admin = await db.execute(
-            select(User).where(User.email == cfg.admin_email)
-        )
+        existing_admin = await db.execute(select(User).where(User.email == cfg.admin_email))
         if existing_admin.scalar_one_or_none() is None:
             db.add(
                 User(

@@ -65,9 +65,7 @@ async def upload_video(
     vid_uuid = uuid.uuid4()
     dest = (upload_dir / f"{vid_uuid}{ext}").resolve()
     if not dest.is_relative_to(upload_dir):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid filename"
-        )
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid filename")
 
     total_written = 0
     async with aiofiles.open(dest, "wb") as out_f:
@@ -133,9 +131,7 @@ async def list_videos(
     _: User = ViewerDep,
     db: AsyncSession = Depends(get_db),
 ) -> PaginatedResponse[VideoUploadRead]:
-    total = (
-        await db.execute(select(func.count()).select_from(VideoUpload))
-    ).scalar_one()
+    total = (await db.execute(select(func.count()).select_from(VideoUpload))).scalar_one()
     rows = (
         (
             await db.execute(
@@ -156,9 +152,7 @@ async def list_videos(
     )
 
 
-@router.get(
-    "/{video_id}", response_model=VideoUploadRead, summary="Get video upload status"
-)
+@router.get("/{video_id}", response_model=VideoUploadRead, summary="Get video upload status")
 async def get_video(
     video_id: uuid.UUID,
     _: User = ViewerDep,
@@ -166,9 +160,7 @@ async def get_video(
 ) -> VideoUploadRead:
     rec = await db.get(VideoUpload, video_id)
     if rec is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Video not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Video not found")
     return VideoUploadRead.model_validate(rec)
 
 
@@ -188,9 +180,7 @@ async def process_video(
 ) -> VideoUploadRead:
     rec = await db.get(VideoUpload, video_id)
     if rec is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Video not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Video not found")
 
     if payload and payload.camera_id is not None:
         rec.camera_id = payload.camera_id
@@ -244,9 +234,7 @@ async def download_annotated_video(
     )
 
 
-@router.delete(
-    "/{video_id}", response_model=MessageResponse, summary="Delete uploaded video"
-)
+@router.delete("/{video_id}", response_model=MessageResponse, summary="Delete uploaded video")
 async def delete_video(
     video_id: uuid.UUID,
     request: Request,
@@ -255,9 +243,7 @@ async def delete_video(
 ) -> MessageResponse:
     rec = await db.get(VideoUpload, video_id)
     if rec is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Video not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Video not found")
     for p in (rec.storage_path, rec.annotated_storage_path):
         if p:
             Path(p).unlink(missing_ok=True)

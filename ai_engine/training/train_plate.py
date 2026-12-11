@@ -6,7 +6,7 @@ from pathlib import Path
 
 def main() -> None:
     """Run Ultralytics YOLO training for license_plate detection."""
-    from ultralytics import YOLO  # type: ignore[attr-defined]
+    from ultralytics.models.yolo import YOLO
 
     parser = argparse.ArgumentParser(description="Train YOLO11 licence plate detector.")
     parser.add_argument("--data", default="ai_engine/training/data_plate.yaml")

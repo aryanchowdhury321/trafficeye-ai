@@ -31,9 +31,7 @@ def hash_password(password: str) -> str:
 def verify_password(plain_password: str, password_hash: str) -> bool:
     """Verify a plain-text password against its bcrypt hash."""
     try:
-        return bcrypt.checkpw(
-            plain_password.encode("utf-8"), password_hash.encode("utf-8")
-        )
+        return bcrypt.checkpw(plain_password.encode("utf-8"), password_hash.encode("utf-8"))
     except ValueError:
         return False
 
@@ -146,9 +144,7 @@ async def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    payload = decode_token(
-        credentials.credentials, expected_type="access", settings=settings
-    )
+    payload = decode_token(credentials.credentials, expected_type="access", settings=settings)
     try:
         user_id = uuid.UUID(str(payload["sub"]))
     except ValueError as exc:

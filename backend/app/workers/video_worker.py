@@ -78,9 +78,7 @@ async def process_uploaded_video_task(
         {"video_id": str(video_id), "status": "processing", "progress_pct": 0.0},
     )
 
-    annotated_out = (
-        Path(cfg_settings.upload_dir) / "annotated" / f"{video_id}_annotated.mp4"
-    )
+    annotated_out = Path(cfg_settings.upload_dir) / "annotated" / f"{video_id}_annotated.mp4"
     annotated_out.parent.mkdir(parents=True, exist_ok=True)
     main_loop = asyncio.get_running_loop()
     last_reported_pct = -5.0

@@ -64,9 +64,7 @@ def _write_pdf_report(
     date_to: datetime,
     tz_name: str,
 ) -> None:
-    doc = SimpleDocTemplate(
-        str(dest), pagesize=A4, leftMargin=14 * mm, rightMargin=14 * mm
-    )
+    doc = SimpleDocTemplate(str(dest), pagesize=A4, leftMargin=14 * mm, rightMargin=14 * mm)
     styles = getSampleStyleSheet()
     elements: list[Any] = []
 
@@ -80,9 +78,7 @@ def _write_pdf_report(
     )
     elements.append(Spacer(1, 8 * mm))
 
-    table_data = [
-        ["Code", "Plate", "Vehicle", "Camera", "Detected (IST)", "Status", "Fine (INR)"]
-    ]
+    table_data = [["Code", "Plate", "Vehicle", "Camera", "Detected (IST)", "Status", "Fine (INR)"]]
     for r in rows[:250]:
         table_data.append(
             [
@@ -151,20 +147,12 @@ async def generate_report_job_task(
         )
         cam_ids = params.get("camera_ids") or []
         if cam_ids:
-            stmt = stmt.where(
-                Violation.camera_id.in_([uuid.UUID(str(c)) for c in cam_ids])
-            )
+            stmt = stmt.where(Violation.camera_id.in_([uuid.UUID(str(c)) for c in cam_ids]))
         v_codes = params.get("violation_codes") or []
         if v_codes:
-            stmt = stmt.where(
-                Violation.violation_code.in_([str(c).upper() for c in v_codes])
-            )
+            stmt = stmt.where(Violation.violation_code.in_([str(c).upper() for c in v_codes]))
 
-        viols = (
-            (await db.execute(stmt.order_by(Violation.detected_at.desc())))
-            .scalars()
-            .all()
-        )
+        viols = (await db.execute(stmt.order_by(Violation.detected_at.desc()))).scalars().all()
         cams = (await db.execute(select(Camera))).scalars().all()
         cam_map = {c.id: c.name for c in cams}
 
@@ -216,9 +204,7 @@ async def generate_report_job_task(
                             count="count", total_fine="sum"
                         )
                         if not df.empty
-                        else pd.DataFrame(
-                            columns=["violation_code", "count", "total_fine"]
-                        )
+                        else pd.DataFrame(columns=["violation_code", "count", "total_fine"])
                     )
                     summary_df.to_excel(writer, sheet_name="Summary", index=False)
             else:
@@ -256,15 +242,9 @@ async def build_challan_draft_pdf(
 
     cam = await db.get(Camera, v.camera_id)
     vtype = (
-        await db.execute(
-            select(ViolationType).where(ViolationType.code == v.violation_code)
-        )
+        await db.execute(select(ViolationType).where(ViolationType.code == v.violation_code))
     ).scalar_one_or_none()
-    evs = (
-        (await db.execute(select(Evidence).where(Evidence.violation_id == v.id)))
-        .scalars()
-        .all()
-    )
+    evs = (await db.execute(select(Evidence).where(Evidence.violation_id == v.id))).scalars().all()
     storage = get_storage_backend(cfg)
 
     buf = io.BytesIO()
@@ -272,9 +252,7 @@ async def build_challan_draft_pdf(
     styles = getSampleStyleSheet()
     elements: list[Any] = []
 
-    elements.append(
-        Paragraph("TRAFFICEYE AI — DRAFT e-CHALLAN NOTICE", styles["Title"])
-    )
+    elements.append(Paragraph("TRAFFICEYE AI — DRAFT e-CHALLAN NOTICE", styles["Title"]))
     elements.append(
         Paragraph(
             "<b>SYSTEM-GENERATED DRAFT — NOT A LEGAL DOCUMENT. FOR INTERNAL REVIEW ONLY.</b>",
@@ -335,16 +313,8 @@ async def build_challan_draft_pdf(
                     )
                 )
                 elements.append(Spacer(1, 2 * mm))
-                w_mm = (
-                    150 * mm
-                    if target_type == EvidenceType.ANNOTATED_SNAPSHOT
-                    else 65 * mm
-                )
-                h_mm = (
-                    84 * mm
-                    if target_type == EvidenceType.ANNOTATED_SNAPSHOT
-                    else 25 * mm
-                )
+                w_mm = 150 * mm if target_type == EvidenceType.ANNOTATED_SNAPSHOT else 65 * mm
+                h_mm = 84 * mm if target_type == EvidenceType.ANNOTATED_SNAPSHOT else 25 * mm
                 elements.append(RLImage(img_stream, width=w_mm, height=h_mm))
                 elements.append(Spacer(1, 4 * mm))
             except Exception:
@@ -352,9 +322,7 @@ async def build_challan_draft_pdf(
 
     elements.append(Spacer(1, 4 * mm))
     elements.append(
-        Paragraph(
-            "<b>Evidence Tamper-Verification Hashes (SHA-256)</b>", styles["Normal"]
-        )
+        Paragraph("<b>Evidence Tamper-Verification Hashes (SHA-256)</b>", styles["Normal"])
     )
     for e in evs:
         elements.append(

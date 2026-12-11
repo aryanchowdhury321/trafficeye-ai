@@ -24,14 +24,10 @@ def verify_internal_token(
 ) -> None:
     """Verify internal worker authentication header."""
     if not x_internal_token or x_internal_token != settings.internal_api_token:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Invalid internal token"
-        )
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid internal token")
 
 
-@router.post(
-    "/events", dependencies=[Depends(verify_internal_token)], include_in_schema=False
-)
+@router.post("/events", dependencies=[Depends(verify_internal_token)], include_in_schema=False)
 async def publish_internal_event(body: InternalEventPayload) -> dict[str, str]:
     """Receive an event from an AI worker process and publish on the EventBus."""
     await get_event_bus().publish(body.event_type, body.payload)

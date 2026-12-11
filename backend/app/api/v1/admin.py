@@ -74,11 +74,7 @@ async def get_system_settings(
     db: AsyncSession = Depends(get_db),
 ) -> SettingsBundle:
     rows = (await db.execute(select(SystemSetting))).scalars().all()
-    vtypes = (
-        (await db.execute(select(ViolationType).order_by(ViolationType.code)))
-        .scalars()
-        .all()
-    )
+    vtypes = (await db.execute(select(ViolationType).order_by(ViolationType.code))).scalars().all()
     return SettingsBundle(
         settings={r.key: r.value for r in rows},
         violation_types=[

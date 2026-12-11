@@ -47,9 +47,7 @@ async def list_vehicles(
     rows = (
         (
             await db.execute(
-                stmt.order_by(
-                    Vehicle.total_violations.desc(), Vehicle.last_seen_at.desc()
-                )
+                stmt.order_by(Vehicle.total_violations.desc(), Vehicle.last_seen_at.desc())
                 .offset((page - 1) * page_size)
                 .limit(page_size)
             )
@@ -70,14 +68,10 @@ async def list_vehicles(
         )
         for v in rows
     ]
-    return PaginatedResponse[VehicleRead](
-        items=items, total=total, page=page, page_size=page_size
-    )
+    return PaginatedResponse[VehicleRead](items=items, total=total, page=page, page_size=page_size)
 
 
-@router.get(
-    "/{vehicle_id}", response_model=VehicleDetailRead, summary="Get vehicle profile"
-)
+@router.get("/{vehicle_id}", response_model=VehicleDetailRead, summary="Get vehicle profile")
 async def get_vehicle(
     vehicle_id: uuid.UUID,
     _: User = ViewerDep,
@@ -85,9 +79,7 @@ async def get_vehicle(
 ) -> VehicleDetailRead:
     veh = await db.get(Vehicle, vehicle_id)
     if veh is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Vehicle not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vehicle not found")
 
     viols = (
         (

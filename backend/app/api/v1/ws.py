@@ -25,18 +25,14 @@ async def _authenticate_ws(websocket: WebSocket, token: str) -> User | None:
     except Exception:
         return None
     async with session_factory() as db:
-        user = (
-            await db.execute(select(User).where(User.id == user_id))
-        ).scalar_one_or_none()
+        user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none()
         if user is None or not user.is_active:
             return None
         return user
 
 
 @router.websocket("/ws/events")
-async def websocket_events(
-    websocket: WebSocket, token: str = Query(default="")
-) -> None:
+async def websocket_events(websocket: WebSocket, token: str = Query(default="")) -> None:
     """Push real-time violation, camera status, stats, and video progress events."""
     user = await _authenticate_ws(websocket, token)
     if user is None:

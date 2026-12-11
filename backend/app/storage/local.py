@@ -16,9 +16,7 @@ class LocalStorageBackend(StorageBackend):
         clean = relative_path.lstrip("/\\")
         target = (self.root / clean).resolve()
         if not target.is_relative_to(self.root):
-            raise ValueError(
-                f"Unsafe storage path traversal attempted: {relative_path}"
-            )
+            raise ValueError(f"Unsafe storage path traversal attempted: {relative_path}")
         return target
 
     def save_bytes(

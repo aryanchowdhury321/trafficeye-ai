@@ -38,14 +38,10 @@ class ViolationType(UUIDTimestampMixin, Base):
 
     __tablename__ = "violation_types"
 
-    code: Mapped[str] = mapped_column(
-        String(48), unique=True, index=True, nullable=False
-    )
+    code: Mapped[str] = mapped_column(String(48), unique=True, index=True, nullable=False)
     display_name: Mapped[str] = mapped_column(String(120), nullable=False)
     description: Mapped[str] = mapped_column(Text, default="", nullable=False)
-    default_fine: Mapped[float] = mapped_column(
-        Numeric(10, 2), default=500.0, nullable=False
-    )
+    default_fine: Mapped[float] = mapped_column(Numeric(10, 2), default=500.0, nullable=False)
     severity: Mapped[str] = mapped_column(String(24), default="medium", nullable=False)
     is_enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
@@ -72,9 +68,7 @@ class Violation(UUIDTimestampMixin, Base):
         index=True,
     )
     track_id: Mapped[int] = mapped_column(Integer, nullable=False)
-    plate_number: Mapped[str | None] = mapped_column(
-        String(32), index=True, nullable=True
-    )
+    plate_number: Mapped[str | None] = mapped_column(String(32), index=True, nullable=True)
     plate_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
     vehicle_type: Mapped[str] = mapped_column(String(48), nullable=False, index=True)
     detected_at: Mapped[datetime] = mapped_column(
@@ -82,9 +76,7 @@ class Violation(UUIDTimestampMixin, Base):
     )
     confidence: Mapped[float] = mapped_column(Float, nullable=False)
     signal_state_at_event: Mapped[str | None] = mapped_column(String(24), nullable=True)
-    details: Mapped[dict[str, Any]] = mapped_column(
-        JSONBType(), default=dict, nullable=False
-    )
+    details: Mapped[dict[str, Any]] = mapped_column(JSONBType(), default=dict, nullable=False)
     status: Mapped[ViolationStatus] = mapped_column(
         SAEnum(
             ViolationStatus,
@@ -98,13 +90,9 @@ class Violation(UUIDTimestampMixin, Base):
     reviewed_by: Mapped[uuid.UUID | None] = mapped_column(
         GUID(), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
-    reviewed_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     review_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
-    fine_amount: Mapped[float] = mapped_column(
-        Numeric(10, 2), default=0.0, nullable=False
-    )
+    fine_amount: Mapped[float] = mapped_column(Numeric(10, 2), default=0.0, nullable=False)
     is_manual_review_required: Mapped[bool] = mapped_column(
         Boolean, default=False, nullable=False, index=True
     )

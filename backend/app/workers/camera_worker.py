@@ -116,9 +116,7 @@ def run_camera_worker_process(camera_id_str: str, stop_event: Any) -> None:
     last_frame_t = 0.0
 
     def _on_violation(viol: dict[str, Any], _artifacts: list[Any]) -> None:
-        saved = loop.run_until_complete(
-            _persist_viol_async(cam_uuid, None, viol, settings)
-        )
+        saved = loop.run_until_complete(_persist_viol_async(cam_uuid, None, viol, settings))
         _post_internal(
             client,
             settings.backend_internal_url,
@@ -148,9 +146,7 @@ def run_camera_worker_process(camera_id_str: str, stop_event: Any) -> None:
         now_m = time.monotonic()
         if now_m - last_frame_t >= 0.12:  # Cap relayed live frames ~8 FPS
             last_frame_t = now_m
-            ok, buf = cv2.imencode(
-                ".jpg", annotated, [int(cv2.IMWRITE_JPEG_QUALITY), 75]
-            )
+            ok, buf = cv2.imencode(".jpg", annotated, [int(cv2.IMWRITE_JPEG_QUALITY), 75])
             if ok:
                 _post_internal(
                     client,

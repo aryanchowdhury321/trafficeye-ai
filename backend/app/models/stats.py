@@ -15,17 +15,13 @@ class TrafficStat(Base):
     """1-minute aggregated traffic counts, speed, and congestion level per camera."""
 
     __tablename__ = "traffic_stats"
-    __table_args__ = (
-        Index("ix_traffic_stats_camera_bucket", "camera_id", "bucket_start"),
-    )
+    __table_args__ = (Index("ix_traffic_stats_camera_bucket", "camera_id", "bucket_start"),)
 
     id: Mapped[uuid.UUID] = mapped_column(GUID(), primary_key=True, default=uuid.uuid4)
     camera_id: Mapped[uuid.UUID] = mapped_column(
         GUID(), ForeignKey("cameras.id", ondelete="CASCADE"), nullable=False
     )
-    bucket_start: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False
-    )
+    bucket_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     vehicle_counts: Mapped[dict[str, Any]] = mapped_column(
         JSONBType(), default=dict, nullable=False
     )
@@ -33,9 +29,7 @@ class TrafficStat(Base):
         JSONBType(), default=dict, nullable=False
     )
     avg_speed: Mapped[float | None] = mapped_column(Float, nullable=True)
-    congestion_level: Mapped[str] = mapped_column(
-        String(24), default="Low", nullable=False
-    )
+    congestion_level: Mapped[str] = mapped_column(String(24), default="Low", nullable=False)
 
 
 class CameraHealthLog(Base):

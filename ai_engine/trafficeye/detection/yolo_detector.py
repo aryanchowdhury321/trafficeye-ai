@@ -46,7 +46,7 @@ class YOLODetector(BaseDetector):
         device: str = "auto",
         half: bool = True,
     ) -> None:
-        from ultralytics import YOLO  # type: ignore[attr-defined]
+        from ultralytics.models.yolo import YOLO
 
         self.weights = str(weights)
         self.class_map = class_map or ClassMap()

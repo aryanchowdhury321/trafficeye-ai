@@ -36,9 +36,7 @@ def _to_local(dt: datetime, tz: ZoneInfo) -> datetime:
     return aware.astimezone(tz)
 
 
-@router.get(
-    "/summary", response_model=AnalyticsSummary, summary="Dashboard KPI summary"
-)
+@router.get("/summary", response_model=AnalyticsSummary, summary="Dashboard KPI summary")
 async def analytics_summary(
     camera_id: uuid.UUID | None = None,
     _: User = ViewerDep,
@@ -47,9 +45,7 @@ async def analytics_summary(
 ) -> AnalyticsSummary:
     tz = ZoneInfo(settings.timezone)
     now_local = datetime.now(tz)
-    today_start_utc = now_local.replace(
-        hour=0, minute=0, second=0, microsecond=0
-    ).astimezone(UTC)
+    today_start_utc = now_local.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(UTC)
     yesterday_start_utc = (
         (now_local - timedelta(days=1))
         .replace(hour=0, minute=0, second=0, microsecond=0)
@@ -72,9 +68,7 @@ async def analytics_summary(
     by_cam_counts: Counter[uuid.UUID] = Counter()
 
     for v in violations:
-        det = (
-            v.detected_at if v.detected_at.tzinfo else v.detected_at.replace(tzinfo=UTC)
-        )
+        det = v.detected_at if v.detected_at.tzinfo else v.detected_at.replace(tzinfo=UTC)
         if det >= today_start_utc:
             total_today += 1
         elif det >= yesterday_start_utc:
@@ -101,8 +95,7 @@ async def analytics_summary(
         stats_stmt = stats_stmt.where(TrafficStat.camera_id == camera_id)
     stats_rows = (await db.execute(stats_stmt)).scalars().all()
     vehicles_today = sum(
-        sum(int(val) for val in (row.vehicle_counts or {}).values())
-        for row in stats_rows
+        sum(int(val) for val in (row.vehicle_counts or {}).values()) for row in stats_rows
     )
 
     by_camera = [
@@ -151,11 +144,7 @@ async def violations_timeseries(
     buckets: dict[str, Counter[str]] = defaultdict(Counter)
     for v in rows:
         loc = _to_local(v.detected_at, tz)
-        key = (
-            loc.strftime("%Y-%m-%d %H:00")
-            if interval == "hour"
-            else loc.strftime("%Y-%m-%d")
-        )
+        key = loc.strftime("%Y-%m-%d %H:00") if interval == "hour" else loc.strftime("%Y-%m-%d")
         buckets[key][v.violation_code] += 1
 
     return [
@@ -179,18 +168,12 @@ async def traffic_volume(
     stmt = select(TrafficStat).where(TrafficStat.bucket_start >= cutoff)
     if camera_id is not None:
         stmt = stmt.where(TrafficStat.camera_id == camera_id)
-    rows = (
-        (await db.execute(stmt.order_by(TrafficStat.bucket_start.asc())))
-        .scalars()
-        .all()
-    )
+    rows = (await db.execute(stmt.order_by(TrafficStat.bucket_start.asc()))).scalars().all()
     return [
         TrafficVolumePoint(
             bucket=r.bucket_start,
             total_vehicles=sum(int(v) for v in (r.vehicle_counts or {}).values()),
-            vehicle_counts={
-                str(k): int(v) for k, v in (r.vehicle_counts or {}).items()
-            },
+            vehicle_counts={str(k): int(v) for k, v in (r.vehicle_counts or {}).items()},
             avg_speed=r.avg_speed,
             congestion_level=r.congestion_level,
         )
@@ -198,9 +181,7 @@ async def traffic_volume(
     ]
 
 
-@router.get(
-    "/heatmap", response_model=list[HeatmapCell], summary="Hour x weekday heatmap"
-)
+@router.get("/heatmap", response_model=list[HeatmapCell], summary="Hour x weekday heatmap")
 async def violations_heatmap(
     camera_id: uuid.UUID | None = None,
     days: int = Query(default=30, ge=1, le=365),

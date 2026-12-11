@@ -39,9 +39,7 @@ async def login(
     settings: Settings = Depends(get_settings),
 ) -> TokenResponse:
     """Verify email/password credentials and return access + refresh tokens."""
-    result = await db.execute(
-        select(User).where(User.email == payload.email.lower().strip())
-    )
+    result = await db.execute(select(User).where(User.email == payload.email.lower().strip()))
     user = result.scalar_one_or_none()
     if user is None or not verify_password(payload.password, user.password_hash):
         raise HTTPException(
@@ -68,29 +66,21 @@ async def login(
     await db.refresh(user)
 
     return TokenResponse(
-        access_token=create_access_token(
-            str(user.id), user.role.value, settings=settings
-        ),
-        refresh_token=create_refresh_token(
-            str(user.id), user.role.value, settings=settings
-        ),
+        access_token=create_access_token(str(user.id), user.role.value, settings=settings),
+        refresh_token=create_refresh_token(str(user.id), user.role.value, settings=settings),
         expires_in=settings.jwt_access_ttl_min * 60,
         user=UserRead.model_validate(user),
     )
 
 
-@router.post(
-    "/refresh", response_model=TokenResponse, summary="Rotate access & refresh tokens"
-)
+@router.post("/refresh", response_model=TokenResponse, summary="Rotate access & refresh tokens")
 async def refresh_token(
     payload: RefreshRequest,
     db: AsyncSession = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> TokenResponse:
     """Validate refresh token and issue a fresh token pair."""
-    decoded = decode_token(
-        payload.refresh_token, expected_type="refresh", settings=settings
-    )
+    decoded = decode_token(payload.refresh_token, expected_type="refresh", settings=settings)
     try:
         user_id = uuid.UUID(str(decoded["sub"]))
     except ValueError as exc:
@@ -108,20 +98,14 @@ async def refresh_token(
         )
 
     return TokenResponse(
-        access_token=create_access_token(
-            str(user.id), user.role.value, settings=settings
-        ),
-        refresh_token=create_refresh_token(
-            str(user.id), user.role.value, settings=settings
-        ),
+        access_token=create_access_token(str(user.id), user.role.value, settings=settings),
+        refresh_token=create_refresh_token(str(user.id), user.role.value, settings=settings),
         expires_in=settings.jwt_access_ttl_min * 60,
         user=UserRead.model_validate(user),
     )
 
 
-@router.post(
-    "/logout", response_model=MessageResponse, summary="Log out current session"
-)
+@router.post("/logout", response_model=MessageResponse, summary="Log out current session")
 async def logout(
     request: Request,
     current_user: User = Depends(get_current_user),

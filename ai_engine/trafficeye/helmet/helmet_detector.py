@@ -71,7 +71,7 @@ class HelmetDetector:
 
         if weights and Path(weights).exists():
             try:
-                from ultralytics import YOLO  # type: ignore[attr-defined]
+                from ultralytics.models.yolo import YOLO
 
                 self._model = YOLO(str(weights))
                 logger.info("Loaded custom helmet weights from %s", weights)

@@ -9,7 +9,7 @@ WEIGHTS_DIR = Path(__file__).resolve().parents[1] / "weights"
 
 def download_yolo_weights(model_name: str = "yolo11n.pt") -> Path:
     """Download an official Ultralytics COCO model and store it in ai_engine/weights/."""
-    from ultralytics import YOLO  # type: ignore[attr-defined]
+    from ultralytics.models.yolo import YOLO
 
     WEIGHTS_DIR.mkdir(parents=True, exist_ok=True)
     target = WEIGHTS_DIR / model_name

@@ -37,18 +37,14 @@ async def persist_violation_bundle(
     plate_for_vehicle = None if plate == "UNREADABLE" else plate
 
     detected_raw = violation_data.get("detected_at")
-    detected_at = (
-        datetime.fromisoformat(str(detected_raw)) if detected_raw else datetime.now(UTC)
-    )
+    detected_at = datetime.fromisoformat(str(detected_raw)) if detected_raw else datetime.now(UTC)
     if detected_at.tzinfo is None:
         detected_at = detected_at.replace(tzinfo=UTC)
 
     vehicle: Vehicle | None = None
     if plate_for_vehicle:
         vehicle = (
-            await db.execute(
-                select(Vehicle).where(Vehicle.plate_number == plate_for_vehicle)
-            )
+            await db.execute(select(Vehicle).where(Vehicle.plate_number == plate_for_vehicle))
         ).scalar_one_or_none()
         if vehicle is None:
             vehicle = Vehicle(
@@ -118,9 +114,7 @@ async def persist_violation_bundle(
         if cfg.evidence_storage == "s3":
             local_file = evidence_dir / rel_path
             if local_file.is_file():
-                storage.save_bytes(
-                    rel_path, local_file.read_bytes(), str(ev_item["mime_type"])
-                )
+                storage.save_bytes(rel_path, local_file.read_bytes(), str(ev_item["mime_type"]))
         db.add(
             Evidence(
                 violation_id=violation.id,
@@ -190,9 +184,7 @@ async def record_camera_heartbeat(
 ) -> None:
     """Persist camera health metric row and refresh Camera.last_heartbeat_at."""
     now = datetime.now(UTC)
-    cam = (
-        await db.execute(select(Camera).where(Camera.id == camera_id))
-    ).scalar_one_or_none()
+    cam = (await db.execute(select(Camera).where(Camera.id == camera_id))).scalar_one_or_none()
     if cam is not None:
         cam.last_heartbeat_at = now
         if status in {e.value for e in CameraStatus}:

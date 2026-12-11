@@ -76,7 +76,7 @@ def main() -> None:
 
     args = parser.parse_args()
     if args.mode == "detector":
-        from ultralytics import YOLO  # type: ignore[attr-defined]
+        from ultralytics.models.yolo import YOLO
 
         metrics = YOLO(args.weights).val(data=args.data, imgsz=args.imgsz)
         print(

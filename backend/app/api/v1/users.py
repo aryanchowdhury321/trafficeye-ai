@@ -17,9 +17,7 @@ router = APIRouter(prefix="/users", tags=["users"])
 AdminDep = Depends(require_roles(UserRole.ADMIN))
 
 
-@router.get(
-    "", response_model=PaginatedResponse[UserRead], summary="List users (admin only)"
-)
+@router.get("", response_model=PaginatedResponse[UserRead], summary="List users (admin only)")
 async def list_users(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
@@ -32,10 +30,7 @@ async def list_users(
     rows = (
         (
             await db.execute(
-                select(User)
-                .order_by(User.created_at.desc())
-                .offset(offset)
-                .limit(page_size)
+                select(User).order_by(User.created_at.desc()).offset(offset).limit(page_size)
             )
         )
         .scalars()
@@ -63,9 +58,7 @@ async def create_user(
 ) -> UserRead:
     """Create a new user account with assigned RBAC role."""
     email = payload.email.lower().strip()
-    existing = (
-        await db.execute(select(User).where(User.email == email))
-    ).scalar_one_or_none()
+    existing = (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
     if existing is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -95,22 +88,16 @@ async def create_user(
     return UserRead.model_validate(user)
 
 
-@router.get(
-    "/{user_id}", response_model=UserRead, summary="Get user by ID (admin only)"
-)
+@router.get("/{user_id}", response_model=UserRead, summary="Get user by ID (admin only)")
 async def get_user(
     user_id: uuid.UUID,
     _: User = AdminDep,
     db: AsyncSession = Depends(get_db),
 ) -> UserRead:
     """Retrieve a single user by UUID."""
-    user = (
-        await db.execute(select(User).where(User.id == user_id))
-    ).scalar_one_or_none()
+    user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none()
     if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     return UserRead.model_validate(user)
 
 
@@ -123,13 +110,9 @@ async def update_user(
     db: AsyncSession = Depends(get_db),
 ) -> UserRead:
     """Update user name, role, active flag, or password."""
-    user = (
-        await db.execute(select(User).where(User.id == user_id))
-    ).scalar_one_or_none()
+    user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none()
     if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
     if payload.full_name is not None:
         user.full_name = payload.full_name.strip()
@@ -159,9 +142,7 @@ async def update_user(
     return UserRead.model_validate(user)
 
 
-@router.delete(
-    "/{user_id}", response_model=MessageResponse, summary="Delete user (admin only)"
-)
+@router.delete("/{user_id}", response_model=MessageResponse, summary="Delete user (admin only)")
 async def delete_user(
     user_id: uuid.UUID,
     request: Request,
@@ -174,13 +155,9 @@ async def delete_user(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Cannot delete your own account",
         )
-    user = (
-        await db.execute(select(User).where(User.id == user_id))
-    ).scalar_one_or_none()
+    user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none()
     if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
     await db.delete(user)
     await record_audit(

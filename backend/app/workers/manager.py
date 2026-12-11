@@ -37,9 +37,7 @@ class WorkerProcessManager:
         return False
 
     def active_count(self) -> int:
-        alive = [
-            cid for cid, (proc, _) in list(self._workers.items()) if proc.is_alive()
-        ]
+        alive = [cid for cid, (proc, _) in list(self._workers.items()) if proc.is_alive()]
         for cid in list(self._workers.keys()):
             if cid not in alive:
                 self._workers.pop(cid, None)
@@ -97,9 +95,7 @@ class WorkerProcessManager:
                     rows = (
                         (
                             await db.execute(
-                                select(Camera).where(
-                                    Camera.status == CameraStatus.ONLINE
-                                )
+                                select(Camera).where(Camera.status == CameraStatus.ONLINE)
                             )
                         )
                         .scalars()

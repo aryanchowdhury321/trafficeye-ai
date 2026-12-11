@@ -6,7 +6,7 @@ from pathlib import Path
 
 def main() -> None:
     """Run Ultralytics YOLO training for helmet / no_helmet / rider detection."""
-    from ultralytics import YOLO  # type: ignore[attr-defined]
+    from ultralytics.models.yolo import YOLO
 
     parser = argparse.ArgumentParser(description="Train YOLO11 helmet detector.")
     parser.add_argument("--data", default="ai_engine/training/data_helmet.yaml")

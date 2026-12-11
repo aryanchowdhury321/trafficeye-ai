@@ -102,25 +102,17 @@ async def generate_report(
     await db.refresh(job)
 
     session_factory = getattr(request.app.state, "session_factory", AsyncSessionLocal)
-    background_tasks.add_task(
-        generate_report_job_task, job.id, session_factory, settings=settings
-    )
+    background_tasks.add_task(generate_report_job_task, job.id, session_factory, settings=settings)
     return ReportJobRead.model_validate(job)
 
 
-@router.get(
-    "/reports", response_model=list[ReportJobRead], summary="List generated reports"
-)
+@router.get("/reports", response_model=list[ReportJobRead], summary="List generated reports")
 async def list_reports(
     _: User = ViewerDep,
     db: AsyncSession = Depends(get_db),
 ) -> list[ReportJobRead]:
     rows = (
-        (
-            await db.execute(
-                select(ReportJob).order_by(ReportJob.created_at.desc()).limit(50)
-            )
-        )
+        (await db.execute(select(ReportJob).order_by(ReportJob.created_at.desc()).limit(50)))
         .scalars()
         .all()
     )
@@ -136,14 +128,10 @@ async def download_report(
 ) -> FileResponse:
     job = await db.get(ReportJob, report_id)
     if job is None or not job.storage_path:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Report not ready"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not ready")
     path = Path(job.storage_path)
     if not path.is_file():
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Report file missing"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report file missing")
 
     await record_audit(
         db,
@@ -180,9 +168,7 @@ async def download_challan_draft(
 ) -> Response:
     pdf_bytes = await build_challan_draft_pdf(db, violation_id, settings=settings)
     if pdf_bytes is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Violation not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Violation not found")
 
     await record_audit(
         db,

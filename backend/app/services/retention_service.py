@@ -29,9 +29,7 @@ async def run_retention_cleanup(
 
     protected = {ViolationStatus.CONFIRMED, ViolationStatus.CHALLAN_ISSUED}
     old_viols = (
-        (await db.execute(select(Violation).where(Violation.detected_at < cutoff)))
-        .scalars()
-        .all()
+        (await db.execute(select(Violation).where(Violation.detected_at < cutoff))).scalars().all()
     )
 
     deleted_files = 0
@@ -51,11 +49,7 @@ async def run_retention_cleanup(
         deleted_violations += 1
 
     old_health = (
-        (
-            await db.execute(
-                select(CameraHealthLog).where(CameraHealthLog.timestamp < cutoff)
-            )
-        )
+        (await db.execute(select(CameraHealthLog).where(CameraHealthLog.timestamp < cutoff)))
         .scalars()
         .all()
     )

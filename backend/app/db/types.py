@@ -20,9 +20,7 @@ class GUID(TypeDecorator[uuid.UUID]):
             return dialect.type_descriptor(PG_UUID(as_uuid=True))
         return dialect.type_descriptor(CHAR(36))
 
-    def process_bind_param(
-        self, value: uuid.UUID | str | None, dialect: Dialect
-    ) -> Any:
+    def process_bind_param(self, value: uuid.UUID | str | None, dialect: Dialect) -> Any:
         if value is None:
             return None
         if dialect.name == "postgresql":

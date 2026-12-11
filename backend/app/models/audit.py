@@ -38,12 +38,8 @@ class SystemSetting(Base):
     __tablename__ = "system_settings"
 
     id: Mapped[uuid.UUID] = mapped_column(GUID(), primary_key=True, default=uuid.uuid4)
-    key: Mapped[str] = mapped_column(
-        String(96), unique=True, nullable=False, index=True
-    )
-    value: Mapped[dict[str, Any]] = mapped_column(
-        JSONBType(), default=dict, nullable=False
-    )
+    key: Mapped[str] = mapped_column(String(96), unique=True, nullable=False, index=True)
+    value: Mapped[dict[str, Any]] = mapped_column(JSONBType(), default=dict, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
     )
@@ -56,18 +52,12 @@ class ReportJob(UUIDTimestampMixin, Base):
 
     report_type: Mapped[str] = mapped_column(String(32), nullable=False)
     format: Mapped[str] = mapped_column(String(16), nullable=False)
-    status: Mapped[str] = mapped_column(
-        String(24), default="queued", nullable=False, index=True
-    )
-    parameters: Mapped[dict[str, Any]] = mapped_column(
-        JSONBType(), default=dict, nullable=False
-    )
+    status: Mapped[str] = mapped_column(String(24), default="queued", nullable=False, index=True)
+    parameters: Mapped[dict[str, Any]] = mapped_column(JSONBType(), default=dict, nullable=False)
     storage_path: Mapped[str | None] = mapped_column(Text, nullable=True)
     file_size: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     generated_by: Mapped[uuid.UUID | None] = mapped_column(
         GUID(), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
-    completed_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

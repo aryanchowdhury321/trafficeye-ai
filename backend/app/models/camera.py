@@ -57,9 +57,7 @@ class Camera(UUIDTimestampMixin, Base):
         nullable=False,
     )
     source_url: Mapped[str] = mapped_column(Text, nullable=False)
-    resolution: Mapped[str] = mapped_column(
-        String(32), default="1280x720", nullable=False
-    )
+    resolution: Mapped[str] = mapped_column(String(32), default="1280x720", nullable=False)
     fps: Mapped[int] = mapped_column(Integer, default=25, nullable=False)
     status: Mapped[CameraStatus] = mapped_column(
         SAEnum(
@@ -84,12 +82,8 @@ class Camera(UUIDTimestampMixin, Base):
     signal_timer_config: Mapped[dict[str, Any]] = mapped_column(
         JSONBType(), default=dict, nullable=False
     )
-    calibration: Mapped[dict[str, Any]] = mapped_column(
-        JSONBType(), default=dict, nullable=False
-    )
-    enabled_rules: Mapped[dict[str, Any]] = mapped_column(
-        JSONBType(), default=dict, nullable=False
-    )
+    calibration: Mapped[dict[str, Any]] = mapped_column(JSONBType(), default=dict, nullable=False)
+    enabled_rules: Mapped[dict[str, Any]] = mapped_column(JSONBType(), default=dict, nullable=False)
     rule_thresholds: Mapped[dict[str, Any]] = mapped_column(
         JSONBType(), default=dict, nullable=False
     )

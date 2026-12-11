@@ -54,9 +54,7 @@ class PostgresEventBus(EventBus):
             self._conn = await asyncpg.connect(self._dsn)
             await self._conn.add_listener(CHANNEL_NAME, self._on_notify)
         except Exception as exc:
-            logger.warning(
-                "PostgresEventBus listener unavailable (%s); falling back locally", exc
-            )
+            logger.warning("PostgresEventBus listener unavailable (%s); falling back locally", exc)
             self._conn = None
 
     async def stop(self) -> None:
@@ -74,9 +72,7 @@ class PostgresEventBus(EventBus):
         encoded = json.dumps(event.to_dict(), default=str)
         if self._conn is not None:
             try:
-                await self._conn.execute(
-                    "SELECT pg_notify($1, $2)", CHANNEL_NAME, encoded
-                )
+                await self._conn.execute("SELECT pg_notify($1, $2)", CHANNEL_NAME, encoded)
                 return
             except Exception as exc:
                 logger.warning("pg_notify failed (%s); delivering directly", exc)

@@ -15,9 +15,7 @@ from app.storage.factory import get_storage_backend
 
 
 async def _login(client: AsyncClient, email: str, password: str) -> str:
-    resp = await client.post(
-        "/api/v1/auth/login", json={"email": email, "password": password}
-    )
+    resp = await client.post("/api/v1/auth/login", json={"email": email, "password": password})
     assert resp.status_code == 200
     return str(resp.json()["access_token"])
 
@@ -109,16 +107,12 @@ async def test_reports_challan_settings_audit_and_retention(
         await generate_report_job_task(
             rep_id, test_app.state.session_factory, settings=test_app.state.settings
         )
-        dl_resp = await client.get(
-            f"/api/v1/reports/{rep_id}/download", headers=headers
-        )
+        dl_resp = await client.get(f"/api/v1/reports/{rep_id}/download", headers=headers)
         assert dl_resp.status_code == 200
         assert len(dl_resp.content) > 20
 
     # 2. Download single-violation e-Challan Draft PDF
-    ch_resp = await client.get(
-        f"/api/v1/violations/{v_keep_id}/challan", headers=headers
-    )
+    ch_resp = await client.get(f"/api/v1/violations/{v_keep_id}/challan", headers=headers)
     assert ch_resp.status_code == 200
     assert ch_resp.headers["content-type"] == "application/pdf"
     assert ch_resp.content[:4] == b"%PDF"
@@ -145,9 +139,7 @@ async def test_reports_challan_settings_audit_and_retention(
 
     # 5. Retention cleanup removes unconfirmed/rejected old evidence, preserves confirmed
     async with test_app.state.session_factory() as db:
-        res = await run_retention_cleanup(
-            db, retention_days=90, settings=test_app.state.settings
-        )
+        res = await run_retention_cleanup(db, retention_days=90, settings=test_app.state.settings)
         assert res["deleted_violations"] == 1
         assert res["deleted_files"] == 1
     assert storage.exists("ret/old.jpg") is False

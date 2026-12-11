@@ -157,9 +157,7 @@ async def get_camera(
 ) -> CameraRead:
     cam = await db.get(Camera, camera_id)
     if cam is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found")
     return _to_camera_read(cam, settings)
 
 
@@ -174,15 +172,11 @@ async def update_camera(
 ) -> CameraRead:
     cam = await db.get(Camera, camera_id)
     if cam is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found")
 
     data = payload.model_dump(exclude_none=True)
     if "source_url" in data:
-        data["source_url"] = encrypt_secret(
-            str(data["source_url"]).strip(), settings=settings
-        )
+        data["source_url"] = encrypt_secret(str(data["source_url"]).strip(), settings=settings)
     for k, v in data.items():
         setattr(cam, k, v)
 
@@ -209,9 +203,7 @@ async def delete_camera(
 ) -> MessageResponse:
     cam = await db.get(Camera, camera_id)
     if cam is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found")
     worker_manager.stop_camera(camera_id)
     await db.delete(cam)
     await record_audit(
@@ -226,9 +218,7 @@ async def delete_camera(
     return MessageResponse(message="Camera deleted")
 
 
-@router.post(
-    "/{camera_id}/start", response_model=CameraRead, summary="Start camera AI worker"
-)
+@router.post("/{camera_id}/start", response_model=CameraRead, summary="Start camera AI worker")
 async def start_camera(
     camera_id: uuid.UUID,
     request: Request,
@@ -238,9 +228,7 @@ async def start_camera(
 ) -> CameraRead:
     cam = await db.get(Camera, camera_id)
     if cam is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found")
     worker_manager.start_camera(camera_id)
     cam.status = CameraStatus.ONLINE
     await record_audit(
@@ -260,9 +248,7 @@ async def start_camera(
     return _to_camera_read(cam, settings)
 
 
-@router.post(
-    "/{camera_id}/stop", response_model=CameraRead, summary="Stop camera AI worker"
-)
+@router.post("/{camera_id}/stop", response_model=CameraRead, summary="Stop camera AI worker")
 async def stop_camera(
     camera_id: uuid.UUID,
     request: Request,
@@ -272,9 +258,7 @@ async def stop_camera(
 ) -> CameraRead:
     cam = await db.get(Camera, camera_id)
     if cam is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found")
     worker_manager.stop_camera(camera_id)
     cam.status = CameraStatus.STOPPED
     await record_audit(
@@ -294,9 +278,7 @@ async def stop_camera(
     return _to_camera_read(cam, settings)
 
 
-@router.put(
-    "/{camera_id}/calibration", response_model=CameraRead, summary="Save camera zones"
-)
+@router.put("/{camera_id}/calibration", response_model=CameraRead, summary="Save camera zones")
 async def update_calibration(
     camera_id: uuid.UUID,
     payload: CameraCalibrationSchema,
@@ -307,9 +289,7 @@ async def update_calibration(
 ) -> CameraRead:
     cam = await db.get(Camera, camera_id)
     if cam is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found")
     cam.calibration = payload.model_dump()
     await record_audit(
         db,
@@ -324,9 +304,7 @@ async def update_calibration(
     return _to_camera_read(cam, settings)
 
 
-@router.put(
-    "/{camera_id}/rules", response_model=CameraRead, summary="Update camera rules"
-)
+@router.put("/{camera_id}/rules", response_model=CameraRead, summary="Update camera rules")
 async def update_rules(
     camera_id: uuid.UUID,
     payload: CameraRulesUpdate,
@@ -337,9 +315,7 @@ async def update_rules(
 ) -> CameraRead:
     cam = await db.get(Camera, camera_id)
     if cam is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found")
     cam.enabled_rules = payload.enabled_rules
     cam.rule_thresholds = payload.rule_thresholds
     await record_audit(
@@ -370,9 +346,7 @@ async def set_signal_state(
     del actor
     cam = await db.get(Camera, camera_id)
     if cam is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found")
     await get_event_bus().publish(
         "signal.update",
         {"camera_id": str(camera_id), "state": payload.state},
@@ -393,15 +367,11 @@ async def get_camera_snapshot(
 
     cam = await db.get(Camera, camera_id)
     if cam is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found")
 
     src = decrypt_secret(cam.source_url, settings=settings)
     if cam.source_type.value == "file" and not Path(src).exists():
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Source file not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Source file not found")
 
     cap = cv2.VideoCapture(int(src) if cam.source_type.value == "webcam" else src)
     try:
@@ -432,9 +402,7 @@ async def stream_camera_mjpeg(
 ) -> StreamingResponse:
     cam = await db.get(Camera, camera_id)
     if cam is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found")
 
     cid_str = str(camera_id)
 
@@ -443,9 +411,7 @@ async def stream_camera_mjpeg(
         while True:
             frame = ws_manager.latest_frames.get(cid_str)
             if frame is not None:
-                yield (
-                    b"--frame\r\n" b"Content-Type: image/jpeg\r\n\r\n" + frame + b"\r\n"
-                )
+                yield (b"--frame\r\n" b"Content-Type: image/jpeg\r\n\r\n" + frame + b"\r\n")
             try:
                 await asyncio.wait_for(ev.wait(), timeout=1.0)
             except TimeoutError:

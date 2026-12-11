@@ -17,9 +17,7 @@ from app.workers.video_worker import process_uploaded_video_task
 
 
 async def _login(client: AsyncClient, email: str, password: str) -> str:
-    resp = await client.post(
-        "/api/v1/auth/login", json={"email": email, "password": password}
-    )
+    resp = await client.post("/api/v1/auth/login", json={"email": email, "password": password})
     assert resp.status_code == 200
     return str(resp.json()["access_token"])
 
@@ -125,9 +123,7 @@ async def test_video_upload_and_processing_persists_violations_and_emits_events(
 
     # Create a tiny valid MP4 on disk to upload
     mp4_path = tmp_path / "sample.mp4"
-    writer = cv2.VideoWriter(
-        str(mp4_path), cv2.VideoWriter_fourcc(*"mp4v"), 10.0, (320, 240)
-    )
+    writer = cv2.VideoWriter(str(mp4_path), cv2.VideoWriter_fourcc(*"mp4v"), 10.0, (320, 240))
     for _ in range(5):
         writer.write(np.zeros((240, 320, 3), dtype=np.uint8))
     writer.release()

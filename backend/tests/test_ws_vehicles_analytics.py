@@ -13,9 +13,7 @@ from app.models.violation import Violation, ViolationStatus
 
 
 async def _login(client: AsyncClient, email: str, password: str) -> str:
-    resp = await client.post(
-        "/api/v1/auth/login", json={"email": email, "password": password}
-    )
+    resp = await client.post("/api/v1/auth/login", json={"email": email, "password": password})
     assert resp.status_code == 200
     return str(resp.json()["access_token"])
 
@@ -81,9 +79,7 @@ async def test_vehicles_bulk_review_and_analytics_endpoints(
         v1_id, v2_id, veh_id = str(v1.id), str(v2.id), str(veh.id)
 
     # Search vehicles & profile
-    veh_list = await client.get(
-        "/api/v1/vehicles?plate=KA01&repeat_only=true", headers=headers
-    )
+    veh_list = await client.get("/api/v1/vehicles?plate=KA01&repeat_only=true", headers=headers)
     assert veh_list.status_code == 200
     assert veh_list.json()["total"] == 1
     assert veh_list.json()["items"][0]["is_repeat_offender"] is True
@@ -124,9 +120,7 @@ def test_websocket_events_requires_auth_and_delivers_messages(test_app: Any) -> 
         with tc.websocket_connect(f"/api/v1/ws/events?token={token}") as ws:
             pub_resp = tc.post(
                 "/api/v1/internal/events",
-                headers={
-                    "X-Internal-Token": test_app.state.settings.internal_api_token
-                },
+                headers={"X-Internal-Token": test_app.state.settings.internal_api_token},
                 json={
                     "event_type": "violation.created",
                     "payload": {"id": "v-123", "plate": "MH12AB1234"},

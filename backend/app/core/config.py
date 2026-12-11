@@ -56,18 +56,12 @@ class Settings(BaseSettings):
     s3_secret_key: str = ""
     s3_region: str = "ap-south-1"
 
-    cors_origins: str = (
-        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000"
-    )
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000"
 
     device: str = "auto"
     yolo_vehicle_weights: str = str(ROOT_DIR / "ai_engine" / "weights" / "yolo11n.pt")
-    yolo_plate_weights: str = str(
-        ROOT_DIR / "ai_engine" / "weights" / "plate_yolo11n.pt"
-    )
-    yolo_helmet_weights: str = str(
-        ROOT_DIR / "ai_engine" / "weights" / "helmet_yolo11n.pt"
-    )
+    yolo_plate_weights: str = str(ROOT_DIR / "ai_engine" / "weights" / "plate_yolo11n.pt")
+    yolo_helmet_weights: str = str(ROOT_DIR / "ai_engine" / "weights" / "helmet_yolo11n.pt")
     tracker: Literal["bytetrack", "deepsort"] = "bytetrack"
 
     timezone: str = "Asia/Kolkata"

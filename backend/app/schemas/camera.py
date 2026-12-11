@@ -65,9 +65,7 @@ class CameraCreate(BaseModel):
             "offset_s": 0,
         }
     )
-    calibration: CameraCalibrationSchema = Field(
-        default_factory=CameraCalibrationSchema
-    )
+    calibration: CameraCalibrationSchema = Field(default_factory=CameraCalibrationSchema)
     enabled_rules: dict[str, bool] = Field(
         default_factory=lambda: {
             "red_light": True,

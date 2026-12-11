@@ -5,9 +5,7 @@ from httpx import AsyncClient
 
 
 async def _login(client: AsyncClient, email: str, password: str) -> str:
-    resp = await client.post(
-        "/api/v1/auth/login", json={"email": email, "password": password}
-    )
+    resp = await client.post("/api/v1/auth/login", json={"email": email, "password": password})
     assert resp.status_code == 200
     return str(resp.json()["access_token"])
 
@@ -56,7 +54,5 @@ async def test_non_admin_forbidden_from_user_management(client: AsyncClient) -> 
     viewer_token = await _login(client, "viewer@trafficeye.ai", "ViewerPass123!")
 
     for token in (op_token, viewer_token):
-        resp = await client.get(
-            "/api/v1/users", headers={"Authorization": f"Bearer {token}"}
-        )
+        resp = await client.get("/api/v1/users", headers={"Authorization": f"Bearer {token}"})
         assert resp.status_code == 403

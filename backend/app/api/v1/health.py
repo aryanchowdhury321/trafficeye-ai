@@ -16,9 +16,7 @@ from app.workers.manager import worker_manager
 router = APIRouter(tags=["health"])
 
 
-@router.get(
-    "/health", response_model=HealthResponse, summary="Check API, DB, storage & workers"
-)
+@router.get("/health", response_model=HealthResponse, summary="Check API, DB, storage & workers")
 async def health_check(
     db: AsyncSession = Depends(get_db),
     settings: Settings = Depends(get_settings),
@@ -35,9 +33,7 @@ async def health_check(
         try:
             evidence_path = Path(settings.evidence_dir)
             evidence_path.mkdir(parents=True, exist_ok=True)
-            storage_health = ComponentHealth(
-                status="ok", detail=f"local:{evidence_path}"
-            )
+            storage_health = ComponentHealth(status="ok", detail=f"local:{evidence_path}")
         except Exception as exc:  # pragma: no cover - defensive
             storage_health = ComponentHealth(status="error", detail=str(exc))
 
