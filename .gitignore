@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# Environment & local DB/evidence
+.env
+*.db
+*.sqlite
+*.sqlite3
+evidence/
+uploads/
+reports_output/
+logs/
+
+# AI Weights & large media
+*.pt
+*.onnx
+*.engine
+sample_data/*.mp4
+sample_data/*.avi
+sample_data/*.mkv
+sample_data/*.mov
+!ai_engine/weights/.gitkeep
+!sample_data/README.md
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

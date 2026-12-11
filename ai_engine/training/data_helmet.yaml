@@ -1,0 +1,10 @@
+# Ultralytics YOLO dataset config template for Helmet / No-Helmet Detection
+path: ./datasets/helmet_detection
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: helmet
+  1: no_helmet
+  2: rider

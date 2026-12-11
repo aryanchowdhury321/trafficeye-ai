@@ -1,0 +1,140 @@
+# Default configuration for the TrafficEye AI pipeline.
+# Per-camera YAML or database overrides are deep-merged on top of these defaults.
+
+ingestion:
+  # Processing frame dimensions (original resolution is preserved for evidence)
+  process_width: 1280
+  process_height: 720
+  # Process every Nth frame for uploaded files (1 = every frame)
+  frame_skip: 1
+  # Bounded frame queue size for threaded reader
+  queue_size: 32
+  # Ring buffer duration in seconds for pre-violation video clips
+  pre_event_seconds: 5.0
+  post_event_seconds: 5.0
+  # RTSP reconnect backoff settings
+  reconnect_initial_delay_s: 1.0
+  reconnect_max_delay_s: 30.0
+
+detection:
+  # Path to primary YOLO model weights (.pt, .onnx, or .engine)
+  weights: "ai_engine/weights/yolo11n.pt"
+  # Compute device: "auto", "cpu", or "cuda:0"
+  device: "auto"
+  # Half-precision FP16 inference (automatically disabled on CPU)
+  half: true
+  # Detection confidence threshold
+  confidence: 0.35
+  # NMS IoU threshold
+  iou: 0.50
+  # Inference image size
+  imgsz: 640
+  # Batch size for buffered/video inference (1 for lowest live latency)
+  batch_size: 1
+  # COCO class ID -> TrafficEye class name mapping
+  class_map:
+    0: "person"
+    1: "bicycle"
+    2: "car"
+    3: "motorcycle"
+    5: "bus"
+    7: "truck"
+    9: "traffic_light"
+
+tracking:
+  # Active tracker backend: "bytetrack" or "deepsort"
+  backend: "bytetrack"
+  # High-confidence match threshold
+  high_thresh: 0.50
+  # Low-confidence recovery threshold (ByteTrack second stage)
+  low_thresh: 0.15
+  # Minimum IoU required to associate a detection with an existing track
+  match_iou_thresh: 0.25
+  # Maximum frames to keep an unmatched track alive before expiring
+  max_age: 30
+  # Minimum hits before a track is considered confirmed (DeepSORT)
+  min_hits: 3
+  # Maximum center history points retained per track
+  history_size: 60
+
+traffic_light:
+  # Mode: "auto_detect", "manual_roi", "external", or "timer"
+  mode: "auto_detect"
+  # Sliding window size (frames) for majority vote smoothing
+  smoothing_window: 5
+  # Brightness threshold in HSV V-channel to consider a lamp active
+  min_brightness: 90
+  # Default cycle timings used in "timer" mode (seconds)
+  timer_cycle:
+    red_s: 60
+    green_s: 45
+    yellow_s: 5
+    offset_s: 0
+
+plates:
+  # Custom plate detector weights (falls back to lower-vehicle heuristic if absent)
+  weights: "ai_engine/weights/plate_yolo11n.pt"
+  confidence: 0.30
+  # Run OCR at most once every N frames per track
+  ocr_interval_frames: 5
+  # Minimum Laplacian variance to skip blurry crops
+  min_blur_variance: 45.0
+  # Minimum crop dimensions before upscaling
+  min_crop_width: 40
+  min_crop_height: 14
+  # Minimum voting confidence before marking plate as UNREADABLE
+  min_final_confidence: 0.65
+  # Country code for regex normalization ("IN" = India standard + BH series)
+  country: "IN"
+
+helmet:
+  # Custom helmet detector weights (falls back to upper-rider crop logic if absent)
+  weights: "ai_engine/weights/helmet_yolo11n.pt"
+  confidence: 0.40
+  # Check driver only or both driver and pillion riders
+  check_pillion: true
+  # Sliding window confirmation: at least min_hits out of window_frames
+  window_frames: 10
+  min_hits: 6
+  # Minimum IoU/overlap ratio for associating a person box with a motorcycle
+  rider_overlap_thresh: 0.15
+
+rules:
+  enabled:
+    red_light: true
+    wrong_way: true
+    no_helmet: true
+    over_speed: false
+    triple_riding: false
+    stop_line: false
+  thresholds:
+    # Seconds after light turns RED before crossing triggers a violation
+    red_light_grace_seconds: 0.5
+    # Wrong-way angle threshold in degrees (> 120 deg from lane direction)
+    wrong_way_angle_deg: 120.0
+    # Minimum pixel displacement over K frames to avoid stationary jitter false positives
+    wrong_way_min_displacement_px: 15.0
+    # Number of recent track centers used to compute smoothed motion vector
+    wrong_way_window_k: 10
+    # Consecutive evaluations in wrong direction required to trigger violation
+    wrong_way_consecutive_frames: 12
+    # Cooldown window in seconds for plate+violation deduplication
+    dedup_cooldown_seconds: 120.0
+    # Speed limit km/h (used when over_speed is enabled + speed_calibration present)
+    speed_limit_kmh: 60.0
+
+evidence:
+  output_dir: "evidence"
+  # JPEG quality (1-100) for snapshots and crops
+  jpeg_quality: 90
+  # Write H.264 / MP4 violation clips asynchronously
+  save_video_clip: true
+  # Blur faces of non-violating bystanders in evidence snapshots
+  blur_bystanders: false
+
+analytics:
+  # Emit stats summary every N seconds
+  stats_interval_seconds: 5.0
+  # Junction congestion thresholds (vehicles in junction/frame)
+  congestion_medium_count: 8
+  congestion_high_count: 16

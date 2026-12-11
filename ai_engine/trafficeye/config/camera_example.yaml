@@ -1,0 +1,54 @@
+# Example per-camera calibration & rule override config (1280x720 coordinate space)
+camera_id: "00000000-0000-0000-0000-000000000001"
+camera_name: "MG Road Junction Cam-01"
+location_name: "MG Road & Brigade Rd Signal, Bengaluru"
+
+signal_mode: "timer"
+signal_timer_config:
+  red_s: 30
+  green_s: 25
+  yellow_s: 5
+  offset_s: 0
+
+calibration:
+  # Polyline marking the stop line (x, y)
+  stop_line:
+    - [200, 440]
+    - [1080, 440]
+  # Polygon beyond the stop line representing the junction box
+  red_light_zone:
+    - [200, 440]
+    - [1080, 440]
+    - [1120, 680]
+    - [160, 680]
+  # Fixed ROI around the traffic light signal head [x1, y1, x2, y2]
+  traffic_light_roi: [980, 40, 1040, 160]
+  # Line for entry/exit vehicle counting
+  count_line:
+    - [180, 360]
+    - [1100, 360]
+  # Lane polygons with allowed travel direction vectors
+  lanes:
+    - name: "Northbound Left"
+      polygon:
+        - [200, 120]
+        - [620, 120]
+        - [620, 680]
+        - [200, 680]
+      allowed_direction: [0, 1]
+    - name: "Southbound Right"
+      polygon:
+        - [640, 120]
+        - [1080, 120]
+        - [1080, 680]
+        - [640, 680]
+      allowed_direction: [0, -1]
+  # Optional speed calibration (two reference lines + real-world distance in metres)
+  speed_calibration:
+    line_a:
+      - [200, 300]
+      - [1080, 300]
+    line_b:
+      - [200, 500]
+      - [1080, 500]
+    distance_meters: 12.0

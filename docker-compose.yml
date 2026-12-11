@@ -1,0 +1,90 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: trafficeye-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-trafficeye}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-trafficeye_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-trafficeye}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-trafficeye} -d ${POSTGRES_DB:-trafficeye}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: trafficeye-backend
+    restart: unless-stopped
+    env_file:
+      - .env.example
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-trafficeye}:${POSTGRES_PASSWORD:-trafficeye_pass}@db:5432/${POSTGRES_DB:-trafficeye}
+      EVIDENCE_DIR: /data/evidence
+      UPLOAD_DIR: /data/uploads
+      REPORTS_DIR: /data/reports
+      CORS_ORIGINS: http://localhost:5173,http://localhost:3000
+    ports:
+      - "8000:8000"
+    volumes:
+      - evidence_data:/data/evidence
+      - upload_data:/data/uploads
+      - report_data:/data/reports
+      - ./ai_engine/weights:/app/ai_engine/weights
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: trafficeye-worker
+    restart: unless-stopped
+    env_file:
+      - .env.example
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-trafficeye}:${POSTGRES_PASSWORD:-trafficeye_pass}@db:5432/${POSTGRES_DB:-trafficeye}
+      EVIDENCE_DIR: /data/evidence
+      UPLOAD_DIR: /data/uploads
+      DEVICE: ${DEVICE:-cpu}
+      BACKEND_INTERNAL_URL: http://backend:8000
+    volumes:
+      - evidence_data:/data/evidence
+      - upload_data:/data/uploads
+      - ./ai_engine/weights:/app/ai_engine/weights
+    depends_on:
+      db:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    command: python -m app.workers.standalone_runner
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: trafficeye-frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000/api/v1
+      VITE_WS_BASE_URL: ws://localhost:8000/api/v1
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  evidence_data:
+  upload_data:
+  report_data:

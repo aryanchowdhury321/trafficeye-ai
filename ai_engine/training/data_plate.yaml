@@ -1,0 +1,8 @@
+# Ultralytics YOLO dataset config template for Indian License Plate Detection
+path: ./datasets/indian_plates
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: license_plate
